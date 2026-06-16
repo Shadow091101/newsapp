@@ -5,6 +5,7 @@ import PropTypes from 'prop-types'
 import NoArticle from './NoArticle';
 import '../news.css'
 
+
 const News = (props) => {
     const [articles, setArticles] = useState([]);
     const [loading, setLoading] = useState(false);
