@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import './news-carousel.css';
+import React, { useEffect, useState } from "react";
+import "./news-carousel.css";
 
 const NewsCarousel = () => {
   const [articles, setArticles] = useState([]);
@@ -11,25 +11,25 @@ const NewsCarousel = () => {
 
     const fetchHeadlines = async () => {
       try {
-        const backendUrl = process.env.REACT_APP_API_URL || '';
+        const backendUrl = process.env.REACT_APP_API_URL || "";
         const response = await fetch(
-          `${backendUrl}/api/v1/news?country=us&category=general&pageSize=5&page=1`
+          `${backendUrl}/api/v1/news?country=us&category=general&pageSize=5&page=1`,
         );
 
         if (!response.ok) {
-          throw new Error('Unable to load headlines');
+          throw new Error("Unable to load headlines");
         }
 
         const data = await response.json();
         const headlines = (data.articles || []).filter(
-          article => article.title && article.title !== '[Removed]'
+          (article) => article.title && article.title !== "[Removed]",
         );
 
         if (!cancelled) {
           setArticles(headlines);
         }
       } catch (error) {
-        console.error('Error fetching carousel headlines:', error);
+        console.error("Error fetching carousel headlines:", error);
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -48,29 +48,27 @@ const NewsCarousel = () => {
     if (articles.length < 2) return undefined;
 
     const timer = window.setInterval(() => {
-      setActiveIndex(index => (index + 1) % articles.length);
+      setActiveIndex((index) => (index + 1) % articles.length);
     }, 6000);
 
     return () => window.clearInterval(timer);
   }, [articles.length]);
 
-  const changeSlide = step => {
-    setActiveIndex(index => (index + step + articles.length) % articles.length);
+  const changeSlide = (step) => {
+    setActiveIndex(
+      (index) => (index + step + articles.length) % articles.length,
+    );
   };
 
   if (loading || articles.length === 0) return null;
 
   const article = articles[activeIndex];
-  const backgroundImage = article.urlToImage
-    ? `linear-gradient(90deg, rgba(8, 16, 31, .88), rgba(8, 16, 31, .2)), url("${article.urlToImage}")`
-    : undefined;
+  const imageUrl = article.urlToImage || "/assets/images/logo.png";
+  const backgroundImage = `linear-gradient(90deg, rgba(8, 16, 31, .88), rgba(8, 16, 31, .2)), url("${imageUrl}")`;
 
   return (
     <section className="news-carousel" aria-label="Latest news">
-      <div
-        className="news-carousel-image"
-        style={{ backgroundImage }}
-      />
+      <div className="news-carousel-image" style={{ backgroundImage }} />
 
       <div className="news-carousel-content">
         <span className="news-carousel-kicker">LATEST NEWS</span>
@@ -92,7 +90,9 @@ const NewsCarousel = () => {
           ‹
         </button>
 
-        <span>{activeIndex + 1} / {articles.length}</span>
+        <span>
+          {activeIndex + 1} / {articles.length}
+        </span>
 
         <button
           type="button"
