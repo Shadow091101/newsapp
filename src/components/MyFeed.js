@@ -21,28 +21,6 @@ function MyFeed() {
     general: "/assets/images/general.jpg",
   };
 
-  const fetchTopCategories = async () => {
-    try {
-      const response = await fetch(`${backendurl}/api/v1/user/top-categories`, {
-        method: "GET",
-        headers: {
-          "auth-token": localStorage.getItem("token"),
-        },
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        setCategories(data.topCategories);
-        await fetchRecommendedArticles(data.topCategories);
-      }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const fetchRecommendedArticles = useCallback(async (topCategories) => {
     setArticlesLoading(true);
 
@@ -80,12 +58,36 @@ function MyFeed() {
     }
   },[backendurl]);
 
+  const fetchTopCategories = useCallback(async () => {
+    try {
+      const response = await fetch(`${backendurl}/api/v1/user/top-categories`, {
+        method: "GET",
+        headers: {
+          "auth-token": localStorage.getItem("token"),
+        },
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setCategories(data.topCategories);
+        await fetchRecommendedArticles(data.topCategories);
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  },[fetchRecommendedArticles,backendurl]);
+
+  
+
   useEffect(() => {
     fetchTopCategories();
   }, [fetchTopCategories]);
 
   if (loading) return <h3>Loading your feed...</h3>;
-  
+
   return (
     <div className="container my-5">
       <h2 className="mb-4 title" style={{ marginTop: "70px" }}>
