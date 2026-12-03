@@ -22,7 +22,7 @@ const ProfileState = (props) => {
         } catch (error) {
             console.error("Error fetching user details:", error);
         }
-    }, []);
+    }, [backendurl]);
 
     return (
         <profileContext.Provider value={{ user, getUser }}>

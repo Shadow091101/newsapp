@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState,useCallback } from 'react';
 import NewsItem from './NewsItem';
 import Spinner from './Spinner';
 import PropTypes from 'prop-types';
@@ -8,6 +8,13 @@ import { useLocation } from 'react-router-dom';
 import RecentNewsViewed from './RecentNewsViewed';
 
 const News = (props) => {
+    const {
+    query,
+    category,
+    country,
+    updateProgress,
+    updateDropDownTitle
+} = props;
 
     // Detect current route
     const location = useLocation();
@@ -18,7 +25,7 @@ const News = (props) => {
     const [page, setPage] = useState(1);
     const [totalResults, setTotalResults] = useState(0);
 
-    const api_url = process.env.REACT_APP_API_URL;
+    // const api_url = process.env.REACT_APP_API_URL;
 
     const getDates = () => {
         const date = new Date();
@@ -90,11 +97,11 @@ const News = (props) => {
         };
     };
 
-    const updateNews = async () => {
+    const updateNews = useCallback(async () => {
 
-        props.updateProgress(10);
+        updateProgress(10);
 
-        console.log('Search text 3 = ', props.query);
+        console.log('Search text 3 = ', query);
 
         const {
             full_year,
@@ -103,30 +110,30 @@ const News = (props) => {
             curr_date
         } = getDates();
 
-        props.updateDropDownTitle(
-            props.category.charAt(0).toUpperCase() +
-            props.category.slice(1)
+        updateDropDownTitle(
+            category.charAt(0).toUpperCase() +
+            category.slice(1)
         );
 
         let searchQuery =
-            typeof props.query === 'string' && props.query.trim() !== ''
-                ? `&q=${props.query.split(' ').join('+')}`
+            typeof query === 'string' && query.trim() !== ''
+                ? `&q=${query.split(' ').join('+')}`
                 : '';
 
-        let url = `${process.env.REACT_APP_API_URL}/api/v1/news?country=${props.country}${searchQuery}&category=${props.category}&pageSize=20&page=${page}&from=${full_year}-${from_curr_month}-${curr_date - 1}&to=${full_year}-${curr_month + 1}-${curr_date}`;
+        let url = `${process.env.REACT_APP_API_URL}/api/v1/news?country=${country}${searchQuery}&category=${category}&pageSize=20&page=${page}&from=${full_year}-${from_curr_month}-${curr_date - 1}&to=${full_year}-${curr_month + 1}-${curr_date}`;
 
         setLoading(true);
-        props.updateProgress(30);
+        updateProgress(30);
 
         try {
 
             const data = await fetch(url);
 
-            props.updateProgress(50);
+            updateProgress(50);
 
             const parsedData = await data.json();
 
-            props.updateProgress(70);
+            updateProgress(70);
 
             setArticles(parsedData.articles || []);
             setTotalResults(parsedData.totalResults || 0);
@@ -138,14 +145,21 @@ const News = (props) => {
         } finally {
 
             setLoading(false);
-            props.updateProgress(100);
+            updateProgress(100);
 
         }
-    };
+    },[
+        page,
+        query,
+        category,
+        country,
+        updateProgress,
+        updateDropDownTitle
+    ]);
 
     useEffect(() => {
         updateNews();
-    }, [page, props.query, props.category]);
+    }, [updateNews]);
 
     useEffect(() => {
         window.scrollTo({

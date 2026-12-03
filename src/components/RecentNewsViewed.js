@@ -1,5 +1,5 @@
 
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState,useCallback } from 'react';
 import profileContext from '../context/Profile/profileContext';
 import '../recentnews.css';
 
@@ -10,7 +10,7 @@ const RecentNewsViewed = () => {
     const [recentNews, setRecentNews] = useState([]);
 
     // Fetch recent history from localStorage
-    const fetchHistory = () => {
+    const fetchHistory = useCallback(() => {
 
         if (!user?._id) {
             setRecentNews([]);
@@ -34,7 +34,7 @@ const RecentNewsViewed = () => {
             console.error('Error loading reading history:', error);
             setRecentNews([]);
         }
-    };
+    },[user._id]);
 
     useEffect(() => {
 
@@ -52,7 +52,7 @@ const RecentNewsViewed = () => {
             window.removeEventListener('storage', fetchHistory);
         };
 
-    }, [user?._id]);
+    }, [fetchHistory]);
 
     return (
        

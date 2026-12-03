@@ -4,7 +4,7 @@ import profileContext from "../context/Profile/profileContext";
 
 function SecurityPanel(props) {
 
-  const { user, getUser } = useContext(profileContext);
+  const {getUser } = useContext(profileContext);
 
   const [showAccount_change_pass_modal, setshowAccount_change_pass_modal] = useState(false);
   const [oldpass, setoldpass] = useState(null)
@@ -18,8 +18,6 @@ function SecurityPanel(props) {
   }, [getUser]);
 
   const handleChangePass = async () => {
-    alert(oldpass)
-    alert(newpass)
     if (!oldpass || !newpass) {
       alert("Old and new password both are required!!!");
       return;
@@ -72,11 +70,11 @@ function SecurityPanel(props) {
                 <div className="modal-body" style={{ textAlign: 'left' }}>
                   <div className=" container input-group mb-3">
                     <div className="container">
-                      <label for="oldpass" className="form-label">Old Password</label>
+                      <label htmlFor="oldpass" className="form-label">Old Password</label>
                       <input type="password" id='oldpass' className="form-control" style={{ backgroundColor: "white", color: "black" }} placeholder="" aria-label="password" aria-describedby="basic-addon1" onChange={(e) => setoldpass(e.target.value)} />
                     </div>
                     <div className="container">
-                      <label for="newpass" className="form-label">New Password</label>
+                      <label htmlFor="newpass" className="form-label">New Password</label>
                       <input type="password" style={{ backgroundColor: "white", color: "black" }} id='newpass' className="form-control" placeholder="" aria-label="password" aria-describedby="basic-addon1" onChange={(e) => setnewpass(e.target.value)} />
                     </div>
 

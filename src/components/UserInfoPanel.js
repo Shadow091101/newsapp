@@ -8,7 +8,7 @@ function UserInfoPanel(props) {
   const { user, getUser } = useContext(profileContext)
 
   const [showAccount_profilepic_modal, setshowAccount_profilepic_modal] = useState(false);
-  const [selectedPic, setSelectedPic] = useState(null);
+  // const [selectedPic, setSelectedPic] = useState(null);
 
   const profilePicmodal = () => { setshowAccount_profilepic_modal(true); }
 

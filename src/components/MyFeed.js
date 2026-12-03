@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState,useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import NewsItem from "./NewsItem";
 
@@ -43,7 +43,7 @@ function MyFeed() {
     }
   };
 
-  const fetchRecommendedArticles = async (topCategories) => {
+  const fetchRecommendedArticles = useCallback(async (topCategories) => {
     setArticlesLoading(true);
 
     try {
@@ -78,14 +78,14 @@ function MyFeed() {
     } finally {
       setArticlesLoading(false);
     }
-  };
+  },[backendurl]);
 
   useEffect(() => {
     fetchTopCategories();
-  }, []);
+  }, [fetchTopCategories]);
 
   if (loading) return <h3>Loading your feed...</h3>;
-
+  
   return (
     <div className="container my-5">
       <h2 className="mb-4 title" style={{ marginTop: "70px" }}>

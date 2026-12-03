@@ -1,4 +1,4 @@
-import React, { Component } from 'react'
+// import React, { Component } from 'react'
 import logo from './newsapp_logo.png'
 
 const Logo =()=> {

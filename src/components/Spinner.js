@@ -1,4 +1,4 @@
-import React, { Component } from 'react'
+// import React, { Component } from 'react'
 import loading from './Fidget-spinner.gif'
 
 const Spinner =()=> {

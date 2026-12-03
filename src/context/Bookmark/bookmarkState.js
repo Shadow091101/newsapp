@@ -21,7 +21,7 @@ const BookmarkState = (props) => {
         } catch (error) {
             console.error("Error fetching bookmarks : ", error);
         }
-    }, []);
+    }, [backendurl]);
 
     const addBookmark=async(article)=>{
         const res=await fetch(`${backendurl}/api/v1/bookmark/postbookmarks`,{

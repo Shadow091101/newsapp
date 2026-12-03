@@ -7,11 +7,11 @@ import bookmarkContext from "../context/Bookmark/bookmarkContext";
 function StatsPanel() {
 
   const { user, getUser } = useContext(profileContext)
-  const { bookmarks, getBookmarks } = useContext(bookmarkContext);
+  const { bookmarks } = useContext(bookmarkContext);
 
   const no_of_articles = user?.articlesRead ?? 0
 
-  const count_of_bookmarks = bookmarks.length
+  const count_of_bookmarks = bookmarks?.length??0
 
   const fav_category = user?.favouriteCategory
 
@@ -57,14 +57,14 @@ function StatsPanel() {
             <div className="bio_left"><i className="bi bi-file-person"></i></div>
             <div className="bio_right">
               <span className="bio1"> 🔥 Reading Streak</span>
-              <span>{user.readingStreak}</span>
+              <span>{user?.readingStreak??0}</span>
             </div>
           </div>
           <div className="bio" >
             <div className="bio_left"><i className="bi bi-file-person"></i></div>
             <div className="bio_right">
               <span className="bio1"> 🏆 Longest Streak</span>
-              <span>{user.longestStreak}</span>
+              <span>{user?.longestStreak??0}</span>
             </div>
           </div>
         </div>
