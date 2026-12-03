@@ -1,4 +1,3 @@
-
 import React, { useContext, useEffect, useState } from "react";
 import bookmarkContext from "../context/Bookmark/bookmarkContext";
 import profileContext from "../context/Profile/profileContext";
@@ -66,9 +65,7 @@ const NewsItem = ({ showCategory = false, ...props }) => {
     let existing = [];
 
     try {
-      existing = JSON.parse(
-        localStorage.getItem(historyKey) || "[]"
-      );
+      existing = JSON.parse(localStorage.getItem(historyKey) || "[]");
 
       if (!Array.isArray(existing)) {
         existing = [];
@@ -77,9 +74,7 @@ const NewsItem = ({ showCategory = false, ...props }) => {
       console.error("Error reading history:", error);
     }
 
-    const alreadyRead = existing.some(
-      (article) => article.url === newsUrl
-    );
+    const alreadyRead = existing.some((article) => article.url === newsUrl);
 
     const item = {
       title: title || "No Title",
@@ -89,9 +84,7 @@ const NewsItem = ({ showCategory = false, ...props }) => {
     };
 
     // Move the latest viewed article to the top
-    const filtered = existing.filter(
-      (article) => article.url !== newsUrl
-    );
+    const filtered = existing.filter((article) => article.url !== newsUrl);
 
     filtered.unshift(item);
 
@@ -99,10 +92,7 @@ const NewsItem = ({ showCategory = false, ...props }) => {
     const recentArticles = filtered.slice(0, 5);
 
     try {
-      localStorage.setItem(
-        historyKey,
-        JSON.stringify(recentArticles)
-      );
+      localStorage.setItem(historyKey, JSON.stringify(recentArticles));
 
       // Notify RecentNewsViewed component
       window.dispatchEvent(new Event("historyUpdated"));
@@ -168,7 +158,7 @@ const NewsItem = ({ showCategory = false, ...props }) => {
   // Check bookmark status
   useEffect(() => {
     const isBookmarked = (bookmarks || []).some(
-      (bookmark) => bookmark.newsUrl === newsUrl
+      (bookmark) => bookmark.newsUrl === newsUrl,
     );
 
     setBookmarkChecked(isBookmarked);
@@ -177,9 +167,7 @@ const NewsItem = ({ showCategory = false, ...props }) => {
   // Add or remove bookmark
   const postBookmark = () => {
     if (bookmarkChecked) {
-      const bookmark = bookmarks.find(
-        (item) => item.newsUrl === newsUrl
-      );
+      const bookmark = bookmarks.find((item) => item.newsUrl === newsUrl);
 
       if (bookmark) {
         removeBookmark(bookmark._id);
@@ -228,14 +216,13 @@ const NewsItem = ({ showCategory = false, ...props }) => {
             alt="News"
             height="200px"
             onError={(e) => {
-              e.target.src =
-                process.env.PUBLIC_URL + "/assets/images/logo.png";
+              e.target.src = process.env.PUBLIC_URL + "/assets/images/logo.png";
             }}
           />
 
           {/* Show category badge only when requested */}
           {showCategory && (
-            <span className="news-category-badge">
+            <span className="news-category-badge  ">
               {category || "General"}
             </span>
           )}
@@ -244,7 +231,13 @@ const NewsItem = ({ showCategory = false, ...props }) => {
         <div className="card-body">
           <h5 className="card-title">{Title}</h5>
 
-          <span className="badge text-bg-secondary">
+          <span
+            className="badge text-bg-secondary"
+            style={{
+              alignSelf: "flex-start",
+              width: "fit-content",
+            }}
+          >
             {Source}
           </span>
 
@@ -271,9 +264,7 @@ const NewsItem = ({ showCategory = false, ...props }) => {
             <div className="twobtns">
               <button
                 className="btn btn-outline-secondary mx-2"
-                onClick={() =>
-                  shareNews(title, description, newsUrl)
-                }
+                onClick={() => shareNews(title, description, newsUrl)}
               >
                 <i className="bi bi-share"></i>
               </button>
