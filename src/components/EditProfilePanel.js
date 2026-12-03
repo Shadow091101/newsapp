@@ -1,16 +1,13 @@
-import React, { useContext, useEffect, useState } from "react";
-import "../editprofilepanel.css"
-import profileContext from "../context/Profile/profileContext";
-import { useRef } from "react";
-import ImageCropModal from "./ImageCropModal";
-import { ChromePicker } from "react-color";
-function EditProfilePanel() {
 
-  const { user, getUser } = useContext(profileContext)
+import React, { useContext, useEffect, useRef, useState } from "react";
+import "../editprofilepanel.css";
+import profileContext from "../context/Profile/profileContext";
+import ImageCropModal from "./ImageCropModal";
+
+function EditProfilePanel() {
+  const { user, getUser } = useContext(profileContext);
 
   const [showAccount_profilepic_modal, setshowAccount_profilepic_modal] = useState(false);
-  const [selectedPic, setSelectedPic] = useState(null);
-
   const [selectedImage, setSelectedImage] = useState(null);
   const [showCrop, setShowCrop] = useState(false);
 
@@ -23,68 +20,66 @@ function EditProfilePanel() {
   const [newbio, setbio] = useState(null);
 
   const [showCamera, setShowCamera] = useState(false);
-  const videoRef = React.useRef(null);
-  const canvasRef = React.useRef(null);
 
-  const fileInputRef = useRef(null);
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
 
-  const uname_modal = () => { setshowAccount_username_modal(true); }
-  const email_modal = () => { setshowAccount_email_modal(true) }
+  const uname_modal = () => {
+    setshowAccount_username_modal(true);
+  };
+
+  const email_modal = () => {
+    setshowAccount_email_modal(true);
+  };
+
   const bio_modal = () => {
     setbio(user?.bio || "");
-    setshowAccount_bio_modal(true)
-  }
-
-  const handleBrowseClick = () => {
-    fileInputRef.current.click(); // opens file picker
+    setshowAccount_bio_modal(true);
   };
 
-  const handleFileSelect = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    setSelectedPic(file); // store selected image
-  };
-
-  // const isoDate = user?.date;
-  // const date = new Date(isoDate);
   const bg = user?.backgroundColor?.replace("#", "") || "random";
 
-  const profilePicmodal = () => { setshowAccount_profilepic_modal(true); }
+  const profilePicmodal = () => {
+    setshowAccount_profilepic_modal(true);
+  };
 
-  const handleProfilePicSubmit = async () => {
-    if (!selectedPic) {
-      alert("Please select a file first!");
-      return;
+  const stopCamera = () => {
+    const stream = videoRef.current?.srcObject;
+
+    if (stream) {
+      stream.getTracks().forEach((track) => track.stop());
+      videoRef.current.srcObject = null;
     }
-    const formData = new FormData();
-    formData.append("profilepic", selectedPic);
-    await fetch("http://localhost:3500/api/v1/user/profilepic", {
-      method: "POST",
-      headers: {
-        "auth-token": localStorage.getItem("token"),
-      },
-      body: formData
-    });
-    setshowAccount_profilepic_modal(false);
-    getUser();
-  }
+  };
 
   const openCamera = async () => {
-    setShowCamera(true);
+    try {
+      setShowCamera(true);
 
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: true
-    });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+      });
 
-    if (videoRef.current) {
-      videoRef.current.srcObject = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      } else {
+        stream.getTracks().forEach((track) => track.stop());
+      }
+    } catch (error) {
+      console.error("Camera access failed:", error);
+      alert("Unable to access camera. Please check camera permissions.");
+      setShowCamera(false);
     }
   };
 
   const capturePhoto = () => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
+
+    if (!video || !canvas || !video.videoWidth) {
+      alert("Camera is not ready yet.");
+      return;
+    }
 
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
@@ -97,7 +92,6 @@ function EditProfilePanel() {
 
       const imageUrl = URL.createObjectURL(blob);
 
-      // 🔥 Send image to crop modal
       setSelectedImage(imageUrl);
       setShowCrop(true);
 
@@ -106,20 +100,12 @@ function EditProfilePanel() {
     }, "image/jpeg");
   };
 
-
-  const stopCamera = () => {
-    const stream = videoRef.current?.srcObject;
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
-    }
-  };
-
   const handleChangeUsername = async () => {
-    alert(newuname)
     if (!newuname) {
       alert("Please select a new username!");
       return;
     }
+
     if (newuname === user.username) {
       alert("Username is same as current");
       return;
@@ -129,10 +115,10 @@ function EditProfilePanel() {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
-        "auth-token": localStorage.getItem("token")
+        "auth-token": localStorage.getItem("token"),
       },
       body: JSON.stringify({ username: newuname }),
-    })
+    });
 
     const data = await res.json();
 
@@ -143,7 +129,7 @@ function EditProfilePanel() {
 
     setshowAccount_username_modal(false);
     getUser();
-  }
+  };
 
   const handleChangeBio = async () => {
     if (newbio === null) {
@@ -179,28 +165,36 @@ function EditProfilePanel() {
 
     setshowAccount_bio_modal(false);
     getUser();
-  }
+  };
 
   useEffect(() => {
     getUser();
   }, [getUser]);
+
   return (
     <div className="editprofilemainContainer">
       <div className="editprofileSubContainer">
         <h1>Edit Profile</h1>
+
         <div className="userinfos">
           <div className="userBasicInfo">
             <div className="profilepic">
-              <img src={
-                user?.profileImage
-                  ? `http://localhost:3500${user.profileImage}` :
-                  `https://ui-avatars.com/api/?name=${user?.username}&size=40&bold=true&rounded=true&background=${bg}`
-              } alt="" onClick={profilePicmodal} />
+              <img
+                src={
+                  user?.profileImage
+                    ? `http://localhost:3500${user.profileImage}`
+                    : `https://ui-avatars.com/api/?name=${user?.username}&size=40&bold=true&rounded=true&background=${bg}`
+                }
+                alt=""
+                onClick={profilePicmodal}
+              />
             </div>
+
             <h2>{user?.username}</h2>
             <p>{user?.email}</p>
           </div>
         </div>
+
         <div className="editrows">
           <div className="change_uname" onClick={uname_modal}>
             <div className="change_uname_left_side">
@@ -221,8 +215,11 @@ function EditProfilePanel() {
               <span className="email2">{user?.email}</span>
             </div>
           </div>
+
           <div className="bio" onClick={bio_modal}>
-            <div className="bio_left"><i className="bi bi-file-person"></i></div>
+            <div className="bio_left">
+              <i className="bi bi-file-person"></i>
+            </div>
             <div className="bio_right">
               <span className="bio1">Change Bio</span>
             </div>
@@ -239,21 +236,17 @@ function EditProfilePanel() {
           <div className="modal-dialog">
             <div className="modal-content">
               <div className="modal-header">
-                <h1 className="modal-title fs-5">Change profile picture</h1>
-                {/* Close button */}
+                <h1 className="modal-title fs-5">
+                  Change profile picture
+                </h1>
+
                 <button
                   type="button"
                   className="btn-close"
                   onClick={() => setshowAccount_profilepic_modal(false)}
                 ></button>
               </div>
-              <input
-                type="file"
-                accept="image/*"
-                ref={fileInputRef}
-                style={{ display: "none" }}
-                onChange={handleFileSelect}
-              />
+
               <input
                 type="file"
                 accept="image/*"
@@ -261,29 +254,42 @@ function EditProfilePanel() {
                 id="fileInput"
                 onChange={(e) => {
                   const file = e.target.files[0];
+
                   if (!file) return;
 
                   setSelectedImage(URL.createObjectURL(file));
                   setShowCrop(true);
+
+                  e.target.value = "";
                 }}
               />
 
               <div className="modal-body">
                 <div className="modalpicbody">
                   <div className="edit_profilepicbox">
-                    <img src={
-                      user?.profileImage
-                        ? `http://localhost:3500${user.profileImage}` :
-                        `https://ui-avatars.com/api/?name=${user?.username}&size=40&bold=true&rounded=true&background=${bg}`
-                    } alt="" />
+                    <img
+                      src={
+                        user?.profileImage
+                          ? `http://localhost:3500${user.profileImage}`
+                          : `https://ui-avatars.com/api/?name=${user?.username}&size=40&bold=true&rounded=true&background=${bg}`
+                      }
+                      alt=""
+                    />
                   </div>
+
                   <div className="pic_sources">
-                    <div className="browsepic " onClick={() => document.getElementById("fileInput").click()}>
+                    <div
+                      className="browsepic"
+                      onClick={() =>
+                        document.getElementById("fileInput").click()
+                      }
+                    >
                       <div className="browsepic_icon">
                         <i className="bi bi-image-fill"></i>
                       </div>
                       <p>Upload from device</p>
                     </div>
+
                     <div className="takepic" onClick={openCamera}>
                       <div className="takepic_icon">
                         <i className="bi bi-camera-fill"></i>
@@ -293,6 +299,7 @@ function EditProfilePanel() {
                   </div>
                 </div>
               </div>
+
               <div className="modal-footer">
                 <button
                   type="button"
@@ -311,7 +318,7 @@ function EditProfilePanel() {
         <ImageCropModal
           imageSrc={selectedImage}
           onClose={() => {
-            setShowCrop(false)
+            setShowCrop(false);
             setSelectedImage(null);
           }}
           onCropDone={async (croppedBlob) => {
@@ -327,19 +334,30 @@ function EditProfilePanel() {
             });
 
             setShowCrop(false);
+            setSelectedImage(null);
+            setshowAccount_profilepic_modal(false);
             getUser();
           }}
         />
       )}
 
       {showCamera && (
-        <div className="modal show fade d-block" style={{ background: "rgba(0,0,0,0.6)" }}>
+        <div
+          className="modal show fade d-block"
+          style={{ background: "rgba(0,0,0,0.6)" }}
+        >
           <div className="modal-dialog">
             <div className="modal-content">
-
               <div className="modal-header">
                 <h5>Take Picture</h5>
-                <button className="btn-close" onClick={() => setShowCamera(false)} />
+
+                <button
+                  className="btn-close"
+                  onClick={() => {
+                    stopCamera();
+                    setShowCamera(false);
+                  }}
+                />
               </div>
 
               <div className="modal-body text-center">
@@ -354,11 +372,13 @@ function EditProfilePanel() {
               </div>
 
               <div className="modal-footer">
-                <button className="btn btn-primary" onClick={capturePhoto}>
+                <button
+                  className="btn btn-primary"
+                  onClick={capturePhoto}
+                >
                   Capture
                 </button>
               </div>
-
             </div>
           </div>
         </div>
@@ -374,19 +394,32 @@ function EditProfilePanel() {
             <div className="modal-content">
               <div className="modal-header">
                 <h1 className="modal-title fs-5">Change username</h1>
-                {/* Close button */}
+
                 <button
                   type="button"
                   className="btn-close"
                   onClick={() => setshowAccount_username_modal(false)}
                 ></button>
               </div>
-              <div className="modal-body" style={{ textAlign: 'left' }}>
+
+              <div className="modal-body" style={{ textAlign: "left" }}>
                 <div className="input-group mb-3">
-                  <span className="input-group-text" id="basic-addon1">@</span>
-                  <input type="text" defaultValue={user?.username} className="form-control" placeholder="New Username" aria-label="Username" aria-describedby="basic-addon1" onChange={(e) => setuname(e.target.value)} />
+                  <span className="input-group-text" id="basic-addon1">
+                    @
+                  </span>
+
+                  <input
+                    type="text"
+                    defaultValue={user?.username}
+                    className="form-control"
+                    placeholder="New Username"
+                    aria-label="Username"
+                    aria-describedby="basic-addon1"
+                    onChange={(e) => setuname(e.target.value)}
+                  />
                 </div>
               </div>
+
               <div className="modal-footer">
                 <button
                   type="button"
@@ -395,7 +428,14 @@ function EditProfilePanel() {
                 >
                   Close
                 </button>
-                <button type="button" className="btn btn-primary" onClick={handleChangeUsername} >Change</button>
+
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleChangeUsername}
+                >
+                  Change
+                </button>
               </div>
             </div>
           </div>
@@ -412,24 +452,27 @@ function EditProfilePanel() {
             <div className="modal-content">
               <div className="modal-header">
                 <h1 className="modal-title fs-5">Email</h1>
-                {/* Close button */}
+
                 <button
                   type="button"
                   className="btn-close"
                   onClick={() => setshowAccount_email_modal(false)}
                 ></button>
               </div>
-              <div className="modal-body" style={{ textAlign: 'left' }}>
+
+              <div className="modal-body" style={{ textAlign: "left" }}>
                 <div className="email">
                   <div className="email_left_side">
                     <i className="bi bi-envelope"></i>
                   </div>
+
                   <div className="email_right_side">
                     <span className="email1">Email</span>
                     <span className="email2">{user?.email}</span>
                   </div>
                 </div>
               </div>
+
               <div className="modal-footer">
                 <button
                   type="button"
@@ -454,23 +497,33 @@ function EditProfilePanel() {
             <div className="modal-content">
               <div className="modal-header">
                 <h1 className="modal-title fs-5">Change Bio</h1>
-                {/* Close button */}
+
                 <button
                   type="button"
                   className="btn-close"
                   onClick={() => setshowAccount_bio_modal(false)}
                 ></button>
               </div>
-              <div className="modal-body" style={{ textAlign: 'left' }}>
+
+              <div className="modal-body" style={{ textAlign: "left" }}>
                 <div className="mb-3">
-                  <label for="exampleFormControlTextarea1" className="form-label">Bio</label>
-                  <textarea className="form-control" value={newbio ?? user?.bio ?? ""} id="exampleFormControlTextarea1" rows="3" onChange={(e) => setbio(e.target.value)}></textarea>
+                  <label
+                    htmlFor="exampleFormControlTextarea1"
+                    className="form-label"
+                  >
+                    Bio
+                  </label>
+
+                  <textarea
+                    className="form-control"
+                    value={newbio ?? user?.bio ?? ""}
+                    id="exampleFormControlTextarea1"
+                    rows="3"
+                    onChange={(e) => setbio(e.target.value)}
+                  ></textarea>
                 </div>
-                {/* <div className="input-group mb-3">
-                  <span className="input-group-text" id="basic-addon1">@</span>
-                  <input type="text" className="form-control" placeholder="New Username" aria-label="Username" aria-describedby="basic-addon1" onChange={(e) => setuname(e.target.value)} />
-                </div> */}
               </div>
+
               <div className="modal-footer">
                 <button
                   type="button"
@@ -479,7 +532,14 @@ function EditProfilePanel() {
                 >
                   Close
                 </button>
-                <button type="button" className="btn btn-primary" onClick={handleChangeBio} >Change</button>
+
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleChangeBio}
+                >
+                  Change
+                </button>
               </div>
             </div>
           </div>

@@ -1,7 +1,7 @@
-import React, { Component, useContext, useEffect, useState } from 'react'
+import React, {useContext, useEffect, useState,useCallback } from 'react'
 import NewsItem from './NewsItem'
-import Spinner from './Spinner';
-import PropTypes from 'prop-types'
+// import Spinner from './Spinner';
+// import PropTypes from 'prop-types'
 import NoArticle from './NoArticle';
 import bookmarkContext from '../context/Bookmark/bookmarkContext';
 import "../news.css"
@@ -14,30 +14,27 @@ const Bookmarks = (props) => {
 
     const [sortOrder, setSortOrder] = useState("desc"); // "desc" = latest first
 
-    
 
-    const sortBookmarks = () => {
-        // const sortOrder="desc"
-        bookmarks.sort((a, b) => {
-            if (sortOrder === "asc") {
-                return new Date(a.BookmarkDate) - new Date(b.BookmarkDate); // Oldest → Newest
-            }
-            return new Date(b.BookmarkDate) - new Date(a.BookmarkDate); // Newest → Oldest
-        });
-    };
+    const sortBookmarks = useCallback(() => {
+    return [...bookmarks].sort((a, b) => {
+        if (sortOrder === "asc") {
+            return new Date(a.BookmarkDate) - new Date(b.BookmarkDate);
+        }
+
+        return new Date(b.BookmarkDate) - new Date(a.BookmarkDate);
+    });
+}, [bookmarks, sortOrder]);
 
     useEffect(() => {
         getBookmarks();
-        sortBookmarks("desc")
-        // updateNews();
-    }, [])//effect will run when page or query or category changes
+    }, [getBookmarks])//effect will run when page or query or category changes
 
     useEffect(() => {
         
         if (bookmarks) {
             sortBookmarks();
         }
-    }, [bookmarks, sortOrder]);
+    }, [bookmarks, sortBookmarks]);
 
     return (
         <div className='bookmark-container my-3 mx-2' >

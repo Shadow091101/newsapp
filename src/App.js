@@ -6,13 +6,13 @@ import NewsCarousel from './components/NewsCarousel';
 import Login from './components/Login';
 import Signup from './components/Signup';
 import {
-  BrowserRouter as Router,
+  // BrowserRouter as Router,
   Routes,
   Route,
   useLocation
 } from 'react-router-dom';
 import LoadingBar from 'react-top-loading-bar'
-import { Navigate } from 'react-router-dom';
+// import { Navigate } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import Bookmarks from './components/Bookmarks';
 import History from "./components/History";
