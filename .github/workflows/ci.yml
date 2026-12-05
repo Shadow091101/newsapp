@@ -58,3 +58,24 @@ jobs:
         run: npm test
 
         working-directory: backend
+        
+  vercel-deployment-check:
+    name: Vercel Deployment Check
+    needs: [frontend-ci, backend-ci]
+    if: always()
+    runs-on: ubuntu-latest
+
+    permissions:
+      actions: read
+      contents: read
+      statuses: write
+
+    steps:
+      - name: Report CI status to Vercel
+        uses: vercel/repository-dispatch/actions/status@v1
+        with:
+          name: "Vercel - newsapp-omrb: lint"
+
+      - name: Verify CI jobs
+        if: ${{ needs.frontend-ci.result != 'success' || needs.backend-ci.result != 'success' }}
+        run: exit 1
