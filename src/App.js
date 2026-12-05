@@ -1,5 +1,5 @@
 import './App.css';
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect,useCallback } from 'react'
 import Navbar from './components/Navbar';
 import News from './components/News';
 import NewsCarousel from './components/NewsCarousel';
@@ -34,18 +34,18 @@ const App = () => {
   const [isAuthChecked, setIsAuthChecked] = useState(false);
 
   // Function to update the dropdown title based on the selected category
-  const updateDropDownTitle = (newTitle) => {
+  const updateDropDownTitle = useCallback((newTitle) => {
     setDrop_down_title(newTitle)
-  }
+  },[]);
 
   const updateSearchText = (searchText) => {
     setSearchText(searchText);
     console.log('Searched text=', searchText);
 
   }
-  const updateProgress = (value) => {
+  const updateProgress = useCallback((value) => {
     setProgress(value)
-  }
+  },[])
 
 
   useEffect(() => {
@@ -70,7 +70,7 @@ const App = () => {
       />
       <Routes>
 <Route exact path='/' element={<><NewsCarousel /><News key={searchText + "home"} query={searchText} updateProgress={updateProgress} category="general" title='Top-HeadLines' updateSearchText={updateSearchText} apiKey={apiKey} updateDropDownTitle={updateDropDownTitle} /></>} />
-        <Route exact path="/" element={<><NewsCarousel /><News key={searchText + "home"} query={searchText}updateProgress={updateProgress} category="general" title="Top-HeadLines" updateSearchText={updateSearchText} apiKey={apiKey} updateDropDownTitle={updateDropDownTitle}/></>} />
+        <Route exact path="/" element={<><NewsCarousel /><News backendurl={backendurl} key={searchText + "home"} query={searchText}updateProgress={updateProgress} category="general" title="Top-HeadLines" updateSearchText={updateSearchText} apiKey={apiKey} updateDropDownTitle={updateDropDownTitle}/></>} />
         <Route exact path='/login' element={<Login backendurl={backendurl}></Login>} />
         <Route exact path='/signup' element={<Signup backendurl={backendurl}></Signup>} />        
         <Route exact path='/business' element={<News backendurl={backendurl} key={searchText + "business"} updateProgress={updateProgress} category="business" title='Business' updateSearchText={updateSearchText} apiKey={apiKey} query={searchText} updateDropDownTitle={updateDropDownTitle} />} />
