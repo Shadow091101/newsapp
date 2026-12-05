@@ -13,7 +13,7 @@ const connectToMongo = async () => {
 
         // Extra: run a ping command
         await mongoose.connection.db.admin().ping();
-        console.log("Pinged MongoDB: connection is alive ✅");
+        console.log("Pinged MongoDB : connection is alive ✅");
 
     } catch (error) {
         console.log("Failed to connect to MongoDB", error);
